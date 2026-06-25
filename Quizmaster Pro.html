@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Pro - Mega Assessment System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1f3ec7;
+            --primary-dark: #1a32a1;
+            --secondary: #10b981;
+            --error: #dc2626;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1f3ec7 100%);
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; font-family: 'Inter', sans-serif; background: var(--bg-gradient);
+            color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px;
+        }
+
+        /* Navbar */
+        .navbar {
+            width: 100%; max-width: 1200px; background: var(--glass);
+            border-radius: 12px; padding: 15px 25px; margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .navbar-brand { font-family: 'Poppins', sans-serif; font-size: 20px; font-weight: 700; color: var(--primary); margin: 0; }
+        .nav-button {
+            background: transparent; border: 1px solid rgba(31, 62, 199, 0.2);
+            color: var(--primary); border-radius: 999px; padding: 8px 15px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-left: 5px;
+        }
+        .nav-button.active, .nav-button:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Sections */
+        .page-section {
+            width: 100%; max-width: 1200px; background: var(--glass);
+            border-radius: 18px; padding: 32px; margin-bottom: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none !important; }
+
+        /* Auth Forms */
+        .auth-container { max-width: 450px; margin: 40px auto; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        .auth-container h2 { color: var(--primary); margin-bottom: 20px; }
+        .auth-container input { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ddd; font-size: 15px; }
+        .switch-auth { margin-top: 15px; font-size: 14px; color: #666; }
+        .switch-auth span { color: var(--primary); font-weight: bold; cursor: pointer; text-decoration: underline; }
+
+        /* Grid */
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+        .category-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #2849d6 100%);
+            color: white; padding: 20px; border-radius: 14px; cursor: pointer; transition: 0.3s; text-align: center;
+        }
+        .category-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(31, 62, 199, 0.3); }
+
+        /* Quiz UI */
+        .quiz-container { width: 100%; max-width: 1200px; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+        header { padding: 30px; background: var(--primary); color: white; }
+        .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.2); margin-top: 15px; border-radius: 10px; }
+        .progress-fill { height: 100%; background: var(--secondary); width: 0%; transition: 0.3s; }
+        
+        .content { display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 28px; padding: 32px; }
+        .panel { background: #f9fafb; border-radius: 14px; padding: 25px; border: 1px solid #e5e7eb; }
+        .timer { font-size: 32px; font-weight: 700; color: var(--primary); text-align: center; background: #eee; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-family: monospace; }
+        
+        .option-label { 
+            display: flex; align-items: center; background: white; padding: 15px; border-radius: 10px; border: 2px solid #e5e7eb; 
+            cursor: pointer; margin-bottom: 12px; font-weight: 500; transition: 0.2s; text-align: left;
+        }
+        .option-label input { margin-right: 15px; transform: scale(1.3); }
+        .option-label:hover { border-color: var(--primary); background: #f3f4f6; }
+
+        .stat { background: white; border-radius: 12px; padding: 15px; border: 1px solid #e5e7eb; text-align: center; margin-bottom: 15px; }
+        .stat strong { display: block; font-size: 24px; color: var(--primary); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: var(--primary); color: white; }
+
+        button.main-btn {
+            background: var(--primary); color: white; border: none; padding: 14px 24px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px;
+        }
+        button.main-btn:hover { background: var(--primary-dark); }
+        .cert-btn { background: var(--secondary); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        @media (max-width: 900px) { .content { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2 class="navbar-brand">📋 QuizMaster Pro</h2>
+        <div class="navbar-actions" id="navActions">
+            <button class="nav-button active" onclick="showSection('homeSection')">Home</button>
+            <button class="nav-button" onclick="showLeaderboard()">Leaderboard</button>
+            <button class="nav-button hidden" id="dashTab" onclick="showDashboard()">Dashboard</button>
+            <button class="nav-button" id="loginNav" onclick="showSection('authSection')">Login</button>
+            <button class="nav-button" id="regNav" onclick="showSection('regSection')">Register</button>
+            <button class="nav-button hidden" id="logoutTab" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- Home -->
+    <div class="page-section" id="homeSection">
+        <h1 id="welcomeText">🎓 Welcome to Assessment Portal</h1>
+        <p>Pick a subject and start your mega-test. (Login required)</p>
+        <div class="category-grid" id="categoryGrid"></div>
+    </div>
+
+    <!-- Register -->
+    <div class="page-section hidden" id="regSection">
+        <div class="auth-container">
+            <h2>Create Trainee Account</h2>
+            <input type="text" id="regName" placeholder="Full Name (for Certificate)">
+            <input type="email" id="regEmail" placeholder="Email Address">
+            <input type="text" id="regMobile" placeholder="Mobile Number">
+            <input type="password" id="regPass" placeholder="Create Password">
+            <button class="main-btn" onclick="register()">Sign Up Now</button>
+            <div class="switch-auth">Already have an account? <span onclick="showSection('authSection')">Login here</span></div>
+        </div>
+    </div>
+
+    <!-- Login -->
+    <div class="page-section hidden" id="authSection">
+        <div class="auth-container">
+            <h2>Member Login</h2>
+            <input type="text" id="loginId" placeholder="Name or Email">
+            <input type="password" id="loginPass" placeholder="Password">
+            <button class="main-btn" onclick="login()">Sign In</button>
+            <div class="switch-auth" style="margin-bottom: 10px;"><span onclick="showSection('forgotSection')">Forgot Password?</span></div>
+            <div class="switch-auth">New user? <span onclick="showSection('regSection')">Register here</span></div>
+        </div>
+    </div>
+
+    <!-- Forgot Password -->
+    <div class="page-section hidden" id="forgotSection">
+        <div class="auth-container">
+            <h2>Reset Password</h2>
+            <input type="email" id="forEmail" placeholder="Registered Email">
+            <input type="text" id="forMobile" placeholder="Registered Mobile">
+            <div id="newPassBox" class="hidden">
+                <input type="password" id="forNewPass" placeholder="New Password">
+                <button class="main-btn" style="background: var(--secondary);" onclick="updatePassword()">Update Password</button>
+            </div>
+            <button id="verifyBtn" class="main-btn" onclick="verifyForPassword()">Verify Details</button>
+            <div class="switch-auth" style="margin-top: 20px;"><span onclick="showSection('authSection')">Back to Login</span></div>
+        </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="page-section hidden" id="leaderboardSection">
+        <h2>🏆 Top Performers</h2>
+        <table id="leaderTable">
+            <thead><tr><th>Rank</th><th>Trainee</th><th>Category</th><th>Score</th></tr></thead>
+            <tbody id="leaderBody"></tbody>
+        </table>
+        <button class="main-btn" style="width: auto; background: #666;" onclick="showSection('homeSection')">Close</button>
+    </div>
+
+    <!-- Setup -->
+    <div class="page-section hidden" id="categorySection">
+        <h2 id="categoryTitle">Setup Quiz</h2>
+        <div class="panel">
+            <p>Ready to start the assessment?</p>
+            <label>Select Question Count: 
+                <select id="qCountSelect" style="padding:10px; width:100%; margin-top:10px;">
+                    <option value="5">5 Questions</option>
+                    <option value="10" selected>10 Questions</option>
+                    <option value="20">20 Questions</option>
+                    <option value="30">30 Questions</option>
+                </select>
+            </label>
+        </div>
+        <button class="main-btn" onclick="prepareQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- Quiz Main -->
+    <div class="quiz-container hidden" id="quizSection">
+        <header>
+            <h1 id="quizHeaderTitle">Assessment</h1>
+            <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+        </header>
+        <div class="content">
+            <div class="panel">
+                <div class="timer" id="timerDisplay">05:00</div>
+                <div id="qaArea">
+                    <h3 id="qText" style="min-height: 50px;">Loading Questions...</h3>
+                    <div id="optionsContainer"></div>
+                    <button class="main-btn" onclick="handleNext()">Submit & Next</button>
+                </div>
+                <div id="resultArea" class="hidden" style="text-align:center">
+                    <h2>Quiz Completed!</h2>
+                    <h1 id="resScore" style="color:var(--primary); font-size:48px;">0</h1>
+                    <p id="resSummary"></p>
+                    <button class="main-btn" onclick="showDashboard()">Download Certificate in Dashboard</button>
+                </div>
+            </div>
+            <aside>
+                <div class="stat">Score <strong id="statScore">0</strong></div>
+                <div class="stat">Correct <strong id="statCorrect">0</strong></div>
+                <div class="stat">Wrong <strong id="statWrong">0</strong></div>
+                <div class="stat">Progress <strong id="statProg">0/0</strong></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="page-section hidden" id="dashboardSection">
+        <h2>📊 My Progress Dashboard</h2>
+        <div id="uDetail" style="margin-bottom:15px; font-weight:bold; color:var(--primary)"></div>
+        <table id="historyTable">
+            <thead><tr><th>Date</th><th>Category</th><th>Score</th><th>Certificate</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+        </table>
+        <button class="main-btn" style="background:#666; width:auto;" onclick="showSection('homeSection')">Back</button>
+    </div>
+
+    <canvas id="certCanvas" width="1000" height="700" class="hidden"></canvas>
+
+    <script>
+        // --- REAL DATABASE WITH AUTHENTIC QUESTIONS ---
+        const db = {
+            general: [
+                {q:'Who was the first Prime Minister of India?', o:['Sardar Patel','Jawaharlal Nehru','Dr. Rajendra Prasad','Subhash Bose'], a:1},
+                {q:'Which is the largest ocean in the world?', o:['Atlantic','Indian','Pacific','Arctic'], a:2},
+                {q:'What is the capital of France?', o:['Berlin','Madrid','Paris','Rome'], a:2},
+                {q:'Which planet is known as the Red Planet?', o:['Venus','Mars','Jupiter','Saturn'], a:1},
+                {q:'Who wrote the Indian National Anthem?', o:['R.N. Tagore','Bankim Chandra','Nehru','Gandhi'], a:0},
+                {q:'Which is the longest river in the world?', o:['Amazon','Nile','Ganga','Mississippi'], a:2},
+                {q:'Iron Man of India?', o:['Gandhi','Bose','Sardar Patel','Nehru'], a:1},
+                {q:'Smallest state of India?', o:['Sikkim','Goa','Tripura','Kerala'], a:1},
+                {q:'Currency of Japan?', o:['Won','Yen','Yuan','Dollar'], a:1},
+                {q:'Hottest planet in our solar system?', o:['Mercury','Venus','Mars','Jupiter'], a:1},
+                {q:'Which gas do plants absorb from atmosphere?', o:['Oxygen','Nitrogen','Carbon Dioxide','Hydrogen'], a:2},
+                {q:'Who invented the Telephone?', o:['Graham Bell','Edison','Tesla','Einstein'], a:0},
+                {q:'National Bird of India?', o:['Peacock','Eagle','Sparrow','Parrot'], a:0},
+                {q:'How many states in India?', o:['27','28','29','30'], a:1},
+                {q:'Highest mountain peak in the world?', o:['K2','Everest','Kangchenjunga','Makalu'], a:1},
+                {q:'Fastest animal on land?', o:['Cheetah','Lion','Tiger','Horse'], a:0},
+                {q:'In which year did India get independence?', o:['1945','1946','1947','1950'], a:2},
+                {q:'Which festival is known as the Festival of Colors?', o:['Diwali','Eid','Holi','Pongal'], a:2},
+                {q:'Who is known as the "Father of the Nation" in India?', o:['Nehru','Gandhi','Ambedkar','Bose'], a:1},
+                {q:'Which is the largest desert in the world?', o:['Sahara','Thar','Antarctica','Gobi'], a:2}
+            ],
+            computer: [
+                {q:'Brain of the computer is?', o:['RAM','Hard Disk','CPU','Monitor'], a:2},
+                {q:'1024 Kilobytes is equal to?', o:['1 MB','1 GB','1 TB','1 Bit'], a:0},
+                {q:'Full form of RAM?', o:['Read Access Memory','Random Access Memory','Run Access Memory','None'], a:1},
+                {q:'Shortcut key for COPY?', o:['Ctrl+V','Ctrl+X','Ctrl+C','Ctrl+A'], a:2},
+                {q:'Which is an Operating System?', o:['MS Word','Windows','Chrome','Excel'], a:1},
+                {q:'WWW stands for?', o:['Web World Wide','World Wide Web','Word Wide Web','None'], a:1},
+                {q:'Founder of Microsoft?', o:['Steve Jobs','Bill Gates','Elon Musk','Mark Zuckerberg'], a:1},
+                {q:'Which of these is an Input Device?', o:['Monitor','Printer','Keyboard','Speaker'], a:2},
+                {q:'Permanent memory in computer?', o:['RAM','ROM','Cache','DRAM'], a:1},
+                {q:'Who is the father of computer?', o:['Newton','Charles Babbage','Tesla','Einstein'], a:1},
+                {q:'Smallest unit of data in computer?', o:['Byte','Bit','Nibble','KB'], a:1},
+                {q:'Full form of HTTP?', o:['Hyperlink','High Transfer','Hypertext Transfer Protocol','None'], a:2},
+                {q:'Shortcut for Paste?', o:['Ctrl+V','Ctrl+P','Ctrl+S','Ctrl+T'], a:0},
+                {q:'Which is used to make presentations?', o:['Word','Excel','PowerPoint','Access'], a:2},
+                {q:'Founder of Facebook?', o:['Mark Zuckerberg','Jack Dorsey','Bill Gates','Elon Musk'], a:0},
+                {q:'Extension of a Word file?', o:['.exe','.txt','.docx','.jpg'], a:2},
+                {q:'Google is a?', o:['Website','Search Engine','Software','Game'], a:1},
+                {q:'Fastest computer in the world?', o:['Supercomputer','Mini computer','Microcomputer','Mainframe'], a:0},
+                {q:'Binary system uses digits?', o:['0 and 1','1 and 2','1 to 9','0 to 9'], a:0},
+                {q:'Refresh key on keyboard?', o:['F1','F2','F5','F12'], a:2}
+            ],
+            mathematics: [
+                {q:'Square root of 144?', o:['10','11','12','14'], a:2},
+                {q:'15% of 200?', o:['20','30','40','50'], a:1},
+                {q:'Smallest prime number?', o:['0','1','2','3'], a:2},
+                {q:'9 * 8 = ?', o:['72','81','64','90'], a:0},
+                {q:'Sum of angles in a triangle?', o:['90','180','360','270'], a:1},
+                {q:'Value of Pi (approx)?', o:['2.14','3.14','4.14','5.14'], a:1},
+                {q:'Cube of 4?', o:['16','32','64','128'], a:2},
+                {q:'100 / 4 = ?', o:['20','25','30','40'], a:1},
+                {q:'Sides in a Hexagon?', o:['5','6','7','8'], a:1},
+                {q:'Area of rectangle (L=5, W=4)?', o:['9','20','18','10'], a:1}
+            ],
+            reasoning: [
+                {q:'Complete: 2, 4, 8, 16, ?', o:['24','30','32','36'], a:2},
+                {q:'Cat is to Kitten as Dog is to?', o:['Puppy','Cub','Calf','Foal'], a:0},
+                {q:'Find odd one:', o:['Apple','Banana','Potato','Orange'], a:2},
+                {q:'A, C, E, G, ?', o:['H','I','J','K'], a:1},
+                {q:'Opposite of North-East?', o:['South-West','South-East','North-West','South'], a:0}
+            ],
+            programming: [
+                {q:'HTML stands for?', o:['HyperText Markup Language','HighText Language','Home Tool','None'], a:0},
+                {q:'Keyword to declare constant in JS?', o:['var','let','const','fixed'], a:2},
+                {q:'Python is a?', o:['Compiler','Interpreter','Low level','None'], a:1},
+                {q:'CSS is used for?', o:['Logic','Structure','Styling','Database'], a:2},
+                {q:'Inside which HTML tag we put JS?', o:['<js>','<script>','<javascript>','<scripting>'], a:1}
+            ],
+            english: [
+                {q:'Synonym of "Happy"?', o:['Sad','Joyful','Angry','Tired'], a:1},
+                {q:'Antonym of "Beautiful"?', o:['Ugly','Pretty','Handsome','Attractive'], a:0},
+                {q:'Which is a Vowel?', o:['B','D','E','F'], a:2},
+                {q:'Past tense of "Go"?', o:['Gone','Went','Going','Goes'], a:1}
+            ],
+            technical: [
+                {q:'Unit of Resistance?', o:['Volt','Ampere','Ohm','Watt'], a:2},
+                {q:'AC stands for?', o:['Alternating Current','Air Conditioner','Ample Current','None'], a:0},
+                {q:'Tool used to make internal threads?', o:['Die','Tap','Drill','Reamer'], a:1},
+                {q:'SI Unit of Power?', o:['Joule','Newton','Watt','Volt'], a:2}
+            ],
+            mocktest: [
+                {q:'SSC Mock: Largest river in India?', o:['Yamuna','Ganga','Narmada','Tapti'], a:1},
+                {q:'SSC Mock: Capital of Bihar?', o:['Patna','Gaya','Ranchi','Lucknow'], a:0}
+            ]
+        };
+
+        // --- CORE ENGINE ---
+        let state = { user: null, quizActive: false, category: null, questions: [], cursor: 0, score: 0, correct: 0, wrong: 0, timeLeft: 300 };
+
+        window.onload = () => {
+            const saved = localStorage.getItem('qm_mega_v6_session');
+            if(saved) {
+                state = JSON.parse(saved);
+                if(state.user) {
+                    updateAuthUI();
+                    if(state.quizActive) resumeQuiz();
+                    else showSection('homeSection');
+                }
+            }
+            renderCategories();
+        };
+
+        function save() { localStorage.setItem('qm_mega_v6_session', JSON.stringify(state)); }
+
+        // --- AUTH ---
+        function register() {
+            const n = document.getElementById('regName').value.trim();
+            const e = document.getElementById('regEmail').value.trim();
+            const m = document.getElementById('regMobile').value.trim();
+            const p = document.getElementById('regPass').value;
+            if(!n || !e || !m || !p) return alert("All fields are mandatory!");
+            
+            let users = JSON.parse(localStorage.getItem('qm_users_mega') || "[]");
+            if(users.find(u => u.email === e || u.mobile === m)) return alert("User already exists!");
+            
+            users.push({name: n, email: e, mobile: m, pass: p, history: []});
+            localStorage.setItem('qm_users_mega', JSON.stringify(users));
+            alert("Registration Success! Please Login.");
+            showSection('authSection');
+        }
+
+        function login() {
+            const id = document.getElementById('loginId').value.trim();
+            const p = document.getElementById('loginPass').value;
+            let users = JSON.parse(localStorage.getItem('qm_users_mega') || "[]");
+            let u = users.find(u => (u.name === id || u.email === id) && u.pass === p);
+            if(!u) return alert("Wrong Credentials!");
+            state.user = u.name;
+            updateAuthUI(); save(); showSection('homeSection');
+        }
+
+        function verifyForPassword() {
+            const email = document.getElementById('forEmail').value.trim();
+            const mobile = document.getElementById('forMobile').value.trim();
+            let users = JSON.parse(localStorage.getItem('qm_users_mega') || "[]");
+            let found = users.find(u => u.email === email && u.mobile === mobile);
+            if(found) {
+                document.getElementById('newPassBox').classList.remove('hidden');
+                document.getElementById('verifyBtn').classList.add('hidden');
+                alert("Identity Verified! Set new password.");
+            } else alert("Incorrect Details!");
+        }
+
+        function updatePassword() {
+            const email = document.getElementById('forEmail').value.trim();
+            const newPass = document.getElementById('forNewPass').value;
+            let users = JSON.parse(localStorage.getItem('qm_users_mega'));
+            let uIdx = users.findIndex(u => u.email === email);
+            users[uIdx].pass = newPass;
+            localStorage.setItem('qm_users_mega', JSON.stringify(users));
+            alert("Password Reset Successful!");
+            showSection('authSection');
+        }
+
+        function logout() { localStorage.removeItem('qm_mega_v6_session'); location.reload(); }
+
+        function updateAuthUI() {
+            document.getElementById('welcomeText').innerText = `Welcome, ${state.user} 🎓`;
+            document.getElementById('loginNav').classList.add('hidden');
+            document.getElementById('regNav').classList.add('hidden');
+            document.getElementById('logoutTab').classList.remove('hidden');
+            document.getElementById('dashTab').classList.remove('hidden');
+        }
+
+        // --- NAVIGATION ---
+        function showSection(id) {
+            document.querySelectorAll('.page-section, .quiz-container').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-button').forEach(b => b.classList.remove('active'));
+            if(id === 'homeSection') document.querySelector('[onclick*="homeSection"]').classList.add('active');
+        }
+
+        // --- QUIZ LOGIC ---
+        function renderCategories() {
+            const grid = document.getElementById('categoryGrid'); grid.innerHTML = '';
+            Object.keys(db).forEach(k => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `<h3>${k.toUpperCase()}</h3><p>${db[k].length} Questions</p>`;
+                card.onclick = () => {
+                    if(!state.user) return showSection('authSection');
+                    state.category = k;
+                    showSection('categorySection');
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        function prepareQuiz() {
+            const limit = parseInt(document.getElementById('qCountSelect').value);
+            const pool = JSON.parse(JSON.stringify(db[state.category]));
+            state.questions = pool.sort(() => 0.5 - Math.random()).slice(0, limit);
+            state.cursor = 0; state.score = 0; state.correct = 0; state.wrong = 0;
+            state.timeLeft = 300; state.quizActive = true;
+            startQuiz();
+        }
+
+        function startQuiz() {
+            showSection('quizSection');
+            document.getElementById('qaArea').classList.remove('hidden');
+            document.getElementById('resultArea').classList.add('hidden');
+            renderQuestion(); updateStats(); startTimer(); save();
+        }
+
+        function resumeQuiz() { showSection('quizSection'); renderQuestion(); updateStats(); startTimer(); }
+
+        function renderQuestion() {
+            if(!state.questions[state.cursor]) return;
+            const q = state.questions[state.cursor];
+            document.getElementById('qText').innerText = `${state.cursor+1}. ${q.q}`;
+            const cont = document.getElementById('optionsContainer'); cont.innerHTML = '';
+            q.o.forEach((o, i) => {
+                const l = document.createElement('label'); l.className = 'option-label';
+                l.innerHTML = `<input type="radio" name="opt" value="${i}"> <span>${o}</span>`;
+                cont.appendChild(l);
+            });
+            document.getElementById('progressBar').style.width = `${(state.cursor/state.questions.length)*100}%`;
+        }
+
+        function handleNext() {
+            const sel = document.querySelector('input[name="opt"]:checked');
+            if(!sel) return alert("Select answer!");
+            if(parseInt(sel.value) === state.questions[state.cursor].a) { state.score += 10; state.correct++; }
+            else { state.score -= 2.5; state.wrong++; }
+            state.cursor++;
+            updateStats(); save();
+            if(state.cursor < state.questions.length) renderQuestion();
+            else finishQuiz();
+        }
+
+        function finishQuiz() {
+            state.quizActive = false; clearInterval(timerInt);
+            document.getElementById('qaArea').classList.add('hidden');
+            document.getElementById('resultArea').classList.remove('hidden');
+            document.getElementById('resScore').innerText = state.score;
+            let users = JSON.parse(localStorage.getItem('qm_users_mega'));
+            let u = users.find(u => u.name === state.user);
+            u.history.push({date: new Date().toLocaleDateString(), cat: state.category, score: state.score});
+            localStorage.setItem('qm_users_mega', JSON.stringify(users));
+            save();
+        }
+
+        let timerInt;
+        function startTimer() {
+            clearInterval(timerInt);
+            timerInt = setInterval(() => {
+                state.timeLeft--; save();
+                let m = Math.floor(state.timeLeft/60), s = state.timeLeft%60;
+                document.getElementById('timerDisplay').innerText = `${m}:${s<10?'0'+s:s}`;
+                if(state.timeLeft <= 0) finishQuiz();
+            }, 1000);
+        }
+
+        function updateStats() {
+            document.getElementById('statScore').innerText = state.score;
+            document.getElementById('statCorrect').innerText = state.correct;
+            document.getElementById('statWrong').innerText = state.wrong;
+            document.getElementById('statProg').innerText = `${state.cursor}/${state.questions.length}`;
+        }
+
+        function showDashboard() {
+            const body = document.getElementById('historyBody'); body.innerHTML = '';
+            let users = JSON.parse(localStorage.getItem('qm_users_mega'));
+            let u = users.find(u => u.name === state.user);
+            document.getElementById('uDetail').innerText = `Trainee: ${u.name} | Mobile: ${u.mobile}`;
+            u.history.slice().reverse().forEach(h => {
+                body.innerHTML += `<tr><td>${h.date}</td><td>${h.cat.toUpperCase()}</td><td>${h.score}</td><td><button class="cert-btn" onclick="downloadCert('${h.cat}', ${h.score})">Download</button></td></tr>`;
+            });
+            showSection('dashboardSection');
+        }
+
+        function showLeaderboard() {
+            showSection('leaderboardSection');
+            const body = document.getElementById('leaderBody'); body.innerHTML = '';
+            let users = JSON.parse(localStorage.getItem('qm_users_mega') || "[]");
+            let all = [];
+            users.forEach(u => u.history.forEach(h => all.push({n:u.name, s:h.score, c:h.cat})));
+            all.sort((a,b) => b.s - a.s).slice(0,10).forEach((l,i) => {
+                body.innerHTML += `<tr><td>${i+1}</td><td>${l.n}</td><td>${l.c.toUpperCase()}</td><td><b>${l.s}</b></td></tr>`;
+            });
+        }
+
+        function downloadCert(cat, score) {
+            const c = document.getElementById('certCanvas'); const ctx = c.getContext('2d');
+            ctx.fillStyle='white'; ctx.fillRect(0,0,1000,700);
+            ctx.strokeStyle='#1f3ec7'; ctx.lineWidth=20; ctx.strokeRect(30,30,940,640);
+            ctx.textAlign='center'; ctx.fillStyle='#1f3ec7'; ctx.font='bold 50px Arial';
+            ctx.fillText('CERTIFICATE OF QUIZ', 500, 150);
+            ctx.fillStyle='black'; ctx.font='30px Arial'; ctx.fillText('Presented to', 500, 250);
+            ctx.font='bold 60px Georgia'; ctx.fillText(state.user, 500, 360);
+            ctx.font='25px Arial'; ctx.fillText(`Completed ${cat.toUpperCase()} Quiz with ${score} Points`, 500, 480);
+            const link = document.createElement('a'); link.download='certificate.png'; link.href=c.toDataURL(); link.click();
+        }
+    </script>
+</body>
+</html>
